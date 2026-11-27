@@ -1,21 +1,14 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import type { DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, radius, spacing, HIT_SLOP } from '@/theme';
 import type { DateOnly, TimeOfDay } from '@/types';
-import {
-  formatDateLong,
-  parseDateOnly,
-  parseTimeOfDay,
-  toDateOnly,
-  toTimeOfDay,
-} from '@/utils/date';
+import { parseDateOnly, parseTimeOfDay, toDateOnly, toTimeOfDay } from '@/utils/date';
 
-import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
+import { DateTimeTrigger } from './DateTimeTrigger';
 import { FieldShell } from './FieldShell';
 
 export interface DateTimeFieldProps {
@@ -37,6 +30,8 @@ export interface DateTimeFieldProps {
  * En Android el selector es un diálogo del sistema que se monta y se cierra
  * solo; en iOS es una vista que hay que envolver en un modal propio con sus
  * botones. Esa diferencia se resuelve aquí, una sola vez.
+ *
+ * En web lo sustituye `DateTimeField.web.tsx`.
  */
 export function DateTimeField({
   label,
@@ -50,8 +45,6 @@ export function DateTimeField({
 }: DateTimeFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draftDate, setDraftDate] = useState<Date>(() => toPickerDate(value, mode));
-
-  const displayValue = formatValue(value, mode);
 
   const open = () => {
     setDraftDate(toPickerDate(value, mode));
@@ -69,35 +62,16 @@ export function DateTimeField({
 
   return (
     <FieldShell label={label} hint={hint} error={error}>
-      <View style={styles.row}>
-        <PressableScale
-          onPress={open}
-          accessibilityRole="button"
-          accessibilityLabel={`${label}: ${displayValue ?? 'sin definir'}`}
-          style={[styles.control, Boolean(error) && styles.errored]}
-        >
-          <Ionicons
-            name={mode === 'date' ? 'calendar-outline' : 'time-outline'}
-            size={17}
-            color={colors.textMuted}
-          />
-          <Text variant="body" tone={displayValue ? 'primary' : 'disabled'}>
-            {displayValue ?? placeholder ?? (mode === 'date' ? 'Elegir fecha' : 'Elegir hora')}
-          </Text>
-        </PressableScale>
-
-        {clearable && value ? (
-          <Pressable
-            onPress={() => onChange(null)}
-            hitSlop={HIT_SLOP}
-            accessibilityRole="button"
-            accessibilityLabel={`Quitar ${label}`}
-            style={styles.clear}
-          >
-            <Ionicons name="close-circle" size={20} color={colors.textMuted} />
-          </Pressable>
-        ) : null}
-      </View>
+      <DateTimeTrigger
+        label={label}
+        mode={mode}
+        value={value}
+        placeholder={placeholder}
+        error={error}
+        clearable={clearable}
+        onPress={open}
+        onClear={() => onChange(null)}
+      />
 
       {isOpen && Platform.OS === 'android' ? (
         <DateTimePicker
@@ -168,35 +142,7 @@ function toPickerDate(value: string | null, mode: 'date' | 'time'): Date {
   return date;
 }
 
-function formatValue(value: string | null, mode: 'date' | 'time'): string | null {
-  if (!value) return null;
-  return mode === 'date' ? formatDateLong(value) : value;
-}
-
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  control: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.lg - 2,
-    minHeight: 48,
-  },
-  errored: {
-    borderColor: colors.danger,
-  },
-  clear: {
-    padding: spacing.xs,
-  },
   backdrop: {
     flex: 1,
     backgroundColor: colors.overlay,
