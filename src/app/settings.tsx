@@ -16,6 +16,7 @@ import {
   ensurePermission,
   getPermissionState,
   getScheduledCount,
+  notificationsSupported,
   scheduleInSeconds,
   type PermissionState,
 } from '@/services/notifications';
@@ -33,6 +34,7 @@ const PERMISSION_LABELS: Record<PermissionState, { label: string; color: string 
   granted: { label: 'Activadas', color: colors.success },
   denied: { label: 'Bloqueadas', color: colors.danger },
   undetermined: { label: 'Sin configurar', color: colors.warning },
+  unsupported: { label: 'No disponibles', color: colors.textMuted },
 };
 
 export default function SettingsScreen() {
@@ -166,24 +168,34 @@ export default function SettingsScreen() {
             }
           />
 
-          <View style={styles.divider} />
+          {notificationsSupported ? (
+            <>
+              <View style={styles.divider} />
 
-          <ListRow
-            title="Recordatorios programados"
-            subtitle="Notificaciones esperando en el sistema"
-            icon="alarm-outline"
-            trailingText={String(scheduledCount)}
-          />
+              <ListRow
+                title="Recordatorios programados"
+                subtitle="Notificaciones esperando en el sistema"
+                icon="alarm-outline"
+                trailingText={String(scheduledCount)}
+              />
 
-          <Button
-            label="Enviar notificación de prueba"
-            onPress={() => void sendTestNotification.run()}
-            loading={sendTestNotification.isRunning}
-            variant="secondary"
-            icon="send-outline"
-            fullWidth
-            style={styles.inlineAction}
-          />
+              <Button
+                label="Enviar notificación de prueba"
+                onPress={() => void sendTestNotification.run()}
+                loading={sendTestNotification.isRunning}
+                variant="secondary"
+                icon="send-outline"
+                fullWidth
+                style={styles.inlineAction}
+              />
+            </>
+          ) : (
+            <Text variant="caption" tone="muted" style={styles.note}>
+              La versión web no puede programar avisos: con la app cerrada, el navegador no
+              ejecuta nada que los haga sonar. Tus tareas y pagos siguen igual; solo faltan
+              los recordatorios.
+            </Text>
+          )}
         </Card>
 
         <Card>

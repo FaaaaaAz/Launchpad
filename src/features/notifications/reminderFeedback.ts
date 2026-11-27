@@ -9,7 +9,9 @@ import type { ReminderOutcome } from './reminderService';
  * vamos a recordar algo que en realidad nunca va a sonar.
  */
 export function notifyReminderOutcome(outcome: ReminderOutcome | null): void {
-  if (!outcome || outcome.status === 'scheduled') return;
+  // `unsupported`: en web el interruptor ni se muestra, así que no hubo
+  // ninguna promesa que desmentir.
+  if (!outcome || outcome.status === 'scheduled' || outcome.status === 'unsupported') return;
 
   if (outcome.status === 'permission-denied') {
     Alert.alert(

@@ -20,6 +20,7 @@ import {
   getDomainConfig,
 } from '@/constants';
 import { useCategories } from '@/hooks/useCategories';
+import { notificationsSupported } from '@/services/notifications';
 import { spacing } from '@/theme';
 import type {
   ActivityDomain,
@@ -248,13 +249,15 @@ export function ActivityForm({
               error={fieldErrors.nextPaymentDate}
             />
 
-            <SwitchField
-              label="Avisarme antes del vencimiento"
-              description="Notificación 2 días antes, a las 09:00."
-              value={draft.paymentReminderEnabled}
-              onChange={(value) => update('paymentReminderEnabled', value)}
-              disabled={!draft.nextPaymentDate}
-            />
+            {notificationsSupported ? (
+              <SwitchField
+                label="Avisarme antes del vencimiento"
+                description="Notificación 2 días antes, a las 09:00."
+                value={draft.paymentReminderEnabled}
+                onChange={(value) => update('paymentReminderEnabled', value)}
+                disabled={!draft.nextPaymentDate}
+              />
+            ) : null}
           </>
         ) : null}
       </FormSection>

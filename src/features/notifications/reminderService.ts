@@ -28,11 +28,17 @@ export interface ScheduleReminderInput {
 export type ReminderOutcome =
   | { status: 'scheduled'; reminder: Reminder }
   | { status: 'permission-denied' }
-  | { status: 'in-past' };
+  | { status: 'in-past' }
+  /** La plataforma no programa notificaciones (web). No se tocó nada. */
+  | { status: 'unsupported' };
 
 export async function scheduleReminder(
   input: ScheduleReminderInput,
 ): Promise<ReminderOutcome> {
+  if (!notifications.notificationsSupported) {
+    return { status: 'unsupported' };
+  }
+
   if (input.when.getTime() <= Date.now()) {
     return { status: 'in-past' };
   }
@@ -94,6 +100,15 @@ export async function cancelRemindersFor(
 export async function replaceReminderFor(
   input: ScheduleReminderInput & { targetId: ID },
 ): Promise<ReminderOutcome> {
+  /**
+   * Sin notificaciones (web) se sale ANTES de cancelar. Si no, editar desde la
+   * web una tarea con aviso programado en el teléfono borraría ese aviso para
+   * no poder crear otro.
+   */
+  if (!notifications.notificationsSupported) {
+    return { status: 'unsupported' };
+  }
+
   await cancelRemindersFor(input.targetType, input.targetId);
   return scheduleReminder(input);
 }

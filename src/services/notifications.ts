@@ -25,7 +25,16 @@ Notifications.setNotificationHandler({
 
 export const REMINDERS_CHANNEL_ID = 'launchpad-reminders';
 
-export type PermissionState = 'granted' | 'denied' | 'undetermined';
+/**
+ * Si esta plataforma puede programar notificaciones locales.
+ *
+ * Siempre `true` en el teléfono. En web es `false` (`notifications.web.ts`) y
+ * la interfaz oculta los recordatorios en lugar de ofrecer algo que no sonará.
+ */
+export const notificationsSupported: boolean = true;
+
+/** `unsupported` solo aparece en web: no hay permiso que pedir. */
+export type PermissionState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 
 export interface NotificationContent {
   title: string;

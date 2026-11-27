@@ -12,6 +12,7 @@ import type { ChipOption } from '@/components/form';
 import { Button, InlineError } from '@/components/ui';
 import { TASK_PRIORITY_META, TASK_PRIORITY_ORDER } from '@/constants';
 import { useCategories } from '@/hooks/useCategories';
+import { notificationsSupported } from '@/services/notifications';
 import { spacing } from '@/theme';
 import type { DateOnly, ID, TaskPriority, TimeOfDay } from '@/types';
 
@@ -127,17 +128,20 @@ export function TaskForm({
           error={fieldErrors.dueTime}
         />
 
-        <SwitchField
-          label="Recordármelo"
-          description={
-            draft.dueTime
-              ? 'Te avisamos a la hora indicada.'
-              : 'Sin hora, avisamos a las 09:00 de ese día.'
-          }
-          value={draft.reminderEnabled}
-          onChange={(value) => update('reminderEnabled', value)}
-          disabled={!draft.dueDate}
-        />
+        {/* En web no hay notificaciones: no se ofrece un aviso que no sonará. */}
+        {notificationsSupported ? (
+          <SwitchField
+            label="Recordármelo"
+            description={
+              draft.dueTime
+                ? 'Te avisamos a la hora indicada.'
+                : 'Sin hora, avisamos a las 09:00 de ese día.'
+            }
+            value={draft.reminderEnabled}
+            onChange={(value) => update('reminderEnabled', value)}
+            disabled={!draft.dueDate}
+          />
+        ) : null}
       </FormSection>
 
       <View style={styles.actions}>
