@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   mascotWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
   },
   halo: {
     position: 'absolute',
