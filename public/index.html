@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--
+  Plantilla de la versión web (PWA) de Launchpad.
+
+  Expo la usa en lugar de la suya al exportar con `"output": "single"`, y le
+  añade los scripts del bundle, el favicon y las etiquetas `theme-color` y
+  `description` que salen de `app.json` (por eso no están aquí).
+
+  Lo que sí está aquí es lo que hace que, al añadirla a la pantalla de inicio
+  del iPhone, se abra como una app y no como una pestaña de Safari.
+
+  El color de fondo se repite a mano (#050506 = colors.background) porque esto
+  se pinta antes de que cargue el JavaScript: es lo que evita un destello
+  blanco al abrir.
+-->
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+
+    <!--
+      viewport-fit=cover: la app ocupa también la zona del notch y de la barra
+      de inicio; react-native-safe-area-context lee esos márgenes de env().
+      maximum-scale=1: sin esto Safari hace zoom al enfocar cualquier campo con
+      letra de menos de 16 px, que son todos los de la app.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+
+    <title>%WEB_TITLE%</title>
+
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- iOS no lee los iconos del manifest: necesita el suyo. -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Launchpad" />
+    <!-- Barra de estado transparente sobre el fondo negro de la app. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- El reset recomendado por react-native-web, más lo propio de una app. -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background-color: #050506;
+        color-scheme: dark;
+      }
+      body {
+        overflow: hidden;
+        /* Sin el rebote elástico de la página entera al llegar al borde. */
+        overscroll-behavior: none;
+        /* Sin el recuadro gris que Safari pinta sobre lo que se toca. */
+        -webkit-tap-highlight-color: transparent;
+        /* Sin el menú de «copiar / buscar» al mantener pulsado un botón. */
+        -webkit-touch-callout: none;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Launchpad necesita JavaScript para funcionar.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
