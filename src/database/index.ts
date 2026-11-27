@@ -1,4 +1,10 @@
-export { clearLocalData, closeDatabase, DATABASE_NAME, getDatabase } from './database';
+export {
+  clearLocalData,
+  closeDatabase,
+  DATABASE_NAME,
+  getDatabase,
+  prepareLocalDatabase,
+} from './database';
 export {
   repositories,
   sqliteRepositories,

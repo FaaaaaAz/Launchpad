@@ -28,6 +28,17 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   return pendingOpen;
 }
 
+/**
+ * Deja lista la persistencia local antes de montar la app.
+ *
+ * Es lo que llama `DatabaseProvider`, en lugar de `getDatabase()`, para que el
+ * arranque no dependa de que exista SQLite: en web (`database.web.ts`) no hay
+ * nada que abrir y esto termina al instante.
+ */
+export async function prepareLocalDatabase(): Promise<void> {
+  await getDatabase();
+}
+
 async function openAndMigrate(): Promise<SQLite.SQLiteDatabase> {
   const db = await SQLite.openDatabaseAsync(DATABASE_NAME);
 

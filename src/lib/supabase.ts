@@ -11,9 +11,9 @@ import './webCryptoPolyfill';
 
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import AsyncStorage from 'expo-sqlite/kv-store';
 import { AppState } from 'react-native';
 
+import { authStorage } from './authStorage';
 import type { Database } from './database.types';
 
 /**
@@ -141,20 +141,9 @@ export const supabase: SupabaseClient<Database> = createClient<Database>(
   SUPABASE_KEY ?? 'missing-key',
   {
     auth: {
-      /**
-       * La sesion se guarda en el almacen clave/valor de `expo-sqlite`, que
-       * expone la misma interfaz que AsyncStorage.
-       *
-       * Se eligio en vez de agregar `@react-native-async-storage/async-storage`
-       * porque `expo-sqlite` ya es una dependencia del proyecto: cero modulos
-       * nativos nuevos y, por tanto, sigue funcionando en Expo Go.
-       *
-       * No se usa `expo-secure-store` porque su limite es de 2 KB por entrada
-       * y una sesion de Supabase (JWT + refresh token) lo supera, lo que
-       * obligaria a partirla en trozos. Es tambien lo que recomienda la
-       * documentacion de Supabase para Expo.
-       */
-      storage: AsyncStorage,
+      // `expo-sqlite/kv-store` en el teléfono, `localStorage` en web.
+      // Ver `authStorage.ts` para el porqué de cada uno.
+      storage: authStorage,
 
       // Sin esto, cada arranque de la app pediria iniciar sesion otra vez.
       persistSession: true,
@@ -164,10 +153,11 @@ export const supabase: SupabaseClient<Database> = createClient<Database>(
       autoRefreshToken: true,
 
       /**
-       * `detectSessionInUrl` sirve para la web, donde el navegador aterriza en
-       * una URL con el token puesto. En React Native el callback llega por
-       * deep link y lo procesa `features/auth/googleAuth.ts` a mano, asi que
-       * dejarlo activo solo provocaria trabajo inutil.
+       * `detectSessionInUrl` canjearía por su cuenta el `?code=` de la URL al
+       * cargar la página. Se deja apagado también en web: los enlaces de vuelta
+       * los procesa `AuthProvider` a mano, en las dos plataformas, y si lo
+       * hicieran los dos a la vez el código de un solo uso se canjearía dos
+       * veces y el segundo intento mostraría un error falso.
        */
       detectSessionInUrl: false,
 

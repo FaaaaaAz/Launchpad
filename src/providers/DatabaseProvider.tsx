@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { getDatabase } from '@/database';
+import { prepareLocalDatabase } from '@/database';
 import { prepareNotifications } from '@/services/notifications';
 import { toUserMessage } from '@/utils/errors';
 
@@ -31,7 +31,7 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     try {
-      await getDatabase();
+      await prepareLocalDatabase();
     } catch (cause) {
       setError(toUserMessage(cause, 'No se pudo abrir la base de datos local.'));
       setStatus('error');
