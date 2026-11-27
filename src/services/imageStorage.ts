@@ -11,6 +11,11 @@ import { createId } from '@/utils/id';
  * conocen `persist`, `resolve` y `remove`.
  */
 export interface ImageStorage {
+  /**
+   * Si esta plataforma puede guardar imágenes nuevas. `false` en web
+   * (`imageStorage.web.ts`): la interfaz oculta el selector de foto.
+   */
+  readonly canPersist: boolean;
   /** Copia una imagen elegida por el usuario y devuelve su clave de almacenamiento. */
   persist(sourceUri: string): Promise<string>;
   /** Convierte una clave en algo que `<Image source={{ uri }}>` pueda mostrar. */
@@ -35,6 +40,8 @@ function ensureImagesDirectory(): Directory {
 }
 
 export const localImageStorage: ImageStorage = {
+  canPersist: true,
+
   async persist(sourceUri: string): Promise<string> {
     const directory = ensureImagesDirectory();
     const source = new File(sourceUri);

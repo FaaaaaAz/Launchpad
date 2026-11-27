@@ -20,6 +20,7 @@ import {
   getDomainConfig,
 } from '@/constants';
 import { useCategories } from '@/hooks/useCategories';
+import { imageStorage } from '@/services/imageStorage';
 import { notificationsSupported } from '@/services/notifications';
 import { spacing } from '@/theme';
 import type {
@@ -112,17 +113,20 @@ export function ActivityForm({
       ) : null}
 
       <FormSection>
-        <ImageField
-          label="Imagen"
-          value={draft.imageKey}
-          onChange={(value) => update('imageKey', value)}
-          accentColor={config.color}
-          hint={
-            draft.sportKey
-              ? 'Opcional. Si no pones foto, se usa la ilustración de PAD.'
-              : 'Opcional. Ayuda a reconocer la actividad de un vistazo.'
-          }
-        />
+        {/* En web las fotos no tienen dónde guardarse hasta que exista Storage. */}
+        {imageStorage.canPersist ? (
+          <ImageField
+            label="Imagen"
+            value={draft.imageKey}
+            onChange={(value) => update('imageKey', value)}
+            accentColor={config.color}
+            hint={
+              draft.sportKey
+                ? 'Opcional. Si no pones foto, se usa la ilustración de PAD.'
+                : 'Opcional. Ayuda a reconocer la actividad de un vistazo.'
+            }
+          />
+        ) : null}
 
         <TextField
           label="Nombre"
