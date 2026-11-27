@@ -32,6 +32,8 @@ Otros comandos:
 | `npm start` | Servidor de desarrollo |
 | `npm run typecheck` | Verifica los tipos sin compilar |
 | `npx expo start --clear` | Arranca limpiando la caché de Metro |
+| `npx expo start --web` | La versión web en el navegador |
+| `npx expo export -p web` | Compila la web en `dist/` (lo que publica Vercel) |
 
 > Después de tocar `.env` hay que arrancar con `--clear`. Las variables `EXPO_PUBLIC_*`
 > se incrustan en el bundle al compilar; no se leen en caliente.
@@ -130,7 +132,11 @@ Sobre **Confirm email**, la app funciona de las dos maneras y lo detecta sola:
 ```text
 launchpad://**
 exp://**
+https://<tu-dominio-web>/**
 ```
+
+La tercera es la versión web (ver [Versión web](#versión-web-pwa)). Pon también ese
+dominio como **Site URL**.
 
 `launchpad://` es el esquema de la app, declarado en `app.json`. Es el que se usa en un
 development build y en producción.
@@ -277,11 +283,80 @@ contraseña a diario, o cuando vayas a publicar.
 
 ---
 
+## Versión web (PWA)
+
+Launchpad también se publica como web instalable: se abre el enlace en Safari y se
+añade a la pantalla de inicio. Así se usa en un iPhone sin App Store, sin Mac y sin
+cuenta de Apple Developer. Es el mismo código y la misma cuenta de Supabase: los datos
+son los mismos que en la app.
+
+### Instalarla en el iPhone
+
+1. Abre el enlace en **Safari** (no en Chrome: en iOS solo Safari puede instalarla).
+2. **Compartir → Añadir a pantalla de inicio**.
+3. Ábrela desde el icono: se ve a pantalla completa, sin la barra de Safari.
+
+Cada publicación nueva llega sola la próxima vez que se abre.
+
+### Publicarla en Vercel
+
+Se configura una vez; después, **cada push a `main` publica**.
+
+1. [vercel.com](https://vercel.com) → *Add New → Project* → importa este repositorio.
+   `vercel.json` ya dice cómo compilar (`expo export -p web`) y qué publicar (`dist/`).
+2. **Settings → Environment Variables**: añade `EXPO_PUBLIC_SUPABASE_URL` y
+   `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` con los mismos valores que tu `.env`. Se
+   incrustan al compilar: si las cambias, vuelve a desplegar.
+3. Copia el dominio que te da Vercel y, en Supabase (**Authentication → URL
+   Configuration**), ponlo como **Site URL** y añade `https://<ese-dominio>/**` a las
+   Redirect URLs.
+
+### Qué cambia respecto a la app
+
+| | Web | Por qué |
+| --- | --- | --- |
+| Cuenta, tareas, actividades, alcancía | ✅ | Es Supabase, igual que en el teléfono |
+| Continuar con Google | ✅ | Redirección de página completa, no ventana emergente |
+| Recordatorios | ❌ ocultos | Un navegador no programa avisos con la app cerrada |
+| Fotos de actividades | ❌ ocultas | Viven en el teléfono que las tomó; llegarán con Storage |
+| Enlace de recuperación de contraseña | ⚠️ | Ver abajo |
+
+**El enlace del correo de recuperación se abre en Safari, no en la app instalada.**
+En iPhone, una web añadida a la pantalla de inicio tiene un almacenamiento propio,
+separado del de Safari, y PKCE necesita que el enlace se abra donde se pidió. Si
+olvidas la contraseña, **pide el enlace desde Safari** (abriendo el dominio en Safari,
+no desde el icono), cámbiala ahí y luego entra en la app con la nueva.
+
+### Cómo está hecho
+
+Metro elige `archivo.web.ts` en lugar de `archivo.ts` al compilar para web, así que
+los módulos nativos ni siquiera entran al bundle. Los que tienen versión web:
+
+| Archivo | En web |
+| --- | --- |
+| `database/database.web.ts` | Sin SQLite: no hay nada que abrir |
+| `repositories/sqlite/settingsRepository.web.ts` | Preferencias en `localStorage` |
+| `lib/authStorage.web.ts` | Sesión de Supabase en `localStorage` |
+| `features/auth/launchUrl.web.ts` | Captura la vuelta de Google antes que Expo Router |
+| `services/notifications.web.ts` | Declara que no hay notificaciones |
+| `services/imageStorage.web.ts` | Declara que no se pueden guardar fotos |
+| `lib/alert.web.ts` | `Alert.alert` con los diálogos del navegador |
+| `components/form/DateTimeField.web.tsx` | `<input type="date">` nativo, con la rueda de iOS |
+
+Cada uno comprueba con `satisfies` que exporta lo mismo que su versión nativa:
+TypeScript solo resuelve la nativa al importar, y sin eso una función nueva podría
+faltar en web sin que nadie lo notara.
+
+`public/` se copia tal cual al build: `index.html` (las etiquetas que iOS necesita para
+abrirla como app), `manifest.json` y los iconos.
+
+---
+
 ## Stack
 
 | Pieza | Elección |
 | --- | --- |
-| Framework | Expo SDK 54 · React Native 0.81 |
+| Framework | Expo SDK 54 · React Native 0.81 (+ react-native-web para la PWA) |
 | Lenguaje | TypeScript en modo estricto |
 | iOS mínimo | 15.1 (requisito de Expo Go para SDK 54) |
 | Navegación | Expo Router (rutas por archivos, en `src/app/`) |
@@ -294,6 +369,7 @@ contraseña a diario, o cuando vayas a publicar.
 | Imágenes | `expo-image-picker` + `expo-file-system` |
 | Estado | React Context + hooks (sin librería externa) |
 | Degradados | `expo-linear-gradient` |
+| Hosting web | Vercel (`vercel.json`), un despliegue por push a `main` |
 
 ### Por qué SDK 54 y no el último
 
@@ -610,6 +686,7 @@ recordatorios entre dispositivos.
 - [x] Alcancía: ingresos fijos, gastos fijos, deudas, ahorros y control mensual
 - [x] Deportes con ilustración propia de PAD y calendario de entrenamientos
 - [x] Identidad visual negro/amarillo y barra de pestañas flotante
+- [x] Versión web instalable (PWA) publicada en Vercel
 
 ## Qué sigue
 
