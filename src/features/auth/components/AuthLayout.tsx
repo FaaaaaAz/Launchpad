@@ -2,7 +2,7 @@ import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 import type { ReactNode } from 'react';
 
-import { Screen, Text } from '@/components/ui';
+import { IconButton, Screen, Text } from '@/components/ui';
 import { MASCOT_NAME, logo } from '@/constants';
 import { colors, radius, spacing } from '@/theme';
 
@@ -17,8 +17,14 @@ export interface AuthLayoutProps {
   padLine?: string;
   /** Formulario o contenido principal. */
   children: ReactNode;
-  /** Enlaces del final: «¿No tienes cuenta?», etc. */
+  /**
+   * Enlaces del final: «¿No tienes cuenta?», etc. Van fijos abajo, fuera del
+   * scroll: en un teléfono, un enlace al final de un formulario largo no se ve
+   * y quien no haga scroll no sabe que existe.
+   */
   footer?: ReactNode;
+  /** Si se indica, aparece el botón de volver junto al logo. */
+  onBack?: () => void;
 }
 
 /**
@@ -45,11 +51,12 @@ export function AuthLayout({
   padLine,
   children,
   footer,
+  onBack,
 }: AuthLayoutProps) {
   return (
     <Screen edges={['top', 'bottom']}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, Boolean(footer) && styles.contentWithFooter]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
@@ -57,6 +64,9 @@ export function AuthLayout({
       >
         <View style={styles.header}>
           <View style={styles.brandRow}>
+            {onBack ? (
+              <IconButton icon="chevron-back" onPress={onBack} accessibilityLabel="Volver" />
+            ) : null}
             <Image source={logo} style={styles.logo} resizeMode="contain" />
             <Text variant="caption" tone="muted" uppercase style={styles.wordmark}>
               Launchpad
@@ -110,9 +120,9 @@ export function AuthLayout({
         </View>
 
         <View style={styles.body}>{children}</View>
-
-        {footer ? <View style={styles.footer}>{footer}</View> : null}
       </ScrollView>
+
+      {footer ? <View style={styles.footer}>{footer}</View> : null}
     </Screen>
   );
 }
@@ -126,6 +136,10 @@ const styles = StyleSheet.create({
     // teclado en vez de quedarse pegado al borde.
     paddingBottom: spacing.huge * 2,
     gap: spacing.xxl,
+  },
+  // Con el pie fijo, el scroll termina justo encima de él.
+  contentWithFooter: {
+    paddingBottom: spacing.xxl,
   },
   header: {
     gap: spacing.lg,
@@ -180,9 +194,11 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   footer: {
-    marginTop: 'auto',
-    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.md,
     gap: spacing.md,
     alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
   },
 });

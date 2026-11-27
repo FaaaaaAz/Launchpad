@@ -10,6 +10,7 @@ import { AuthFeedback } from '@/features/auth/components/AuthFeedback';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { AuthLink } from '@/features/auth/components/AuthLink';
 import { PasswordField } from '@/features/auth/components/PasswordField';
+import { goBackOr } from '@/features/auth/goBack';
 import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, validateRegister } from '@/features/auth/validation';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { ValidationError } from '@/utils/errors';
@@ -65,6 +66,7 @@ export default function RegisterScreen() {
         mascot={mascot.dance}
         eyebrow="Ya casi"
         title="Confirma tu correo"
+        onBack={() => setAwaitingConfirmation(false)}
         subtitle={`Enviamos un mensaje a ${email.trim()}. Ábrelo desde este mismo teléfono y entrarás automáticamente.`}
         padLine={PAD_AUTH_LINES.confirmEmail}
         footer={
@@ -104,6 +106,7 @@ export default function RegisterScreen() {
       mascot={mascot.dance}
       eyebrow="Empecemos"
       title="Crea tu cuenta"
+      onBack={() => goBackOr('/welcome')}
       padLine={PAD_AUTH_LINES.register}
       footer={
         <AuthLink

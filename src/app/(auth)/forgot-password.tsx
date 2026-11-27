@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { AuthFeedback } from '@/features/auth/components/AuthFeedback';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { AuthLink } from '@/features/auth/components/AuthLink';
+import { goBackOr } from '@/features/auth/goBack';
 import { validateEmailOnly } from '@/features/auth/validation';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { ValidationError } from '@/utils/errors';
@@ -46,6 +47,7 @@ export default function ForgotPasswordScreen() {
         mascot={mascot.hobby}
         eyebrow="Listo"
         title="Revisa tu correo"
+        onBack={() => setSent(false)}
         subtitle={`Si existe una cuenta con ${email.trim()}, le enviamos un enlace para elegir una contraseña nueva.`}
         padLine={PAD_AUTH_LINES.emailSent}
         footer={
@@ -75,6 +77,7 @@ export default function ForgotPasswordScreen() {
       mascot={mascot.hobby}
       eyebrow="Sin problema"
       title="Recupera tu acceso"
+      onBack={() => goBackOr('/login')}
       subtitle="Escribe el correo de tu cuenta y te mandamos un enlace para crear una contraseña nueva."
       padLine={PAD_AUTH_LINES.forgotPassword}
       footer={

@@ -11,6 +11,7 @@ import { AuthFeedback } from '@/features/auth/components/AuthFeedback';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { AuthLink } from '@/features/auth/components/AuthLink';
 import { PasswordField } from '@/features/auth/components/PasswordField';
+import { goBackOr } from '@/features/auth/goBack';
 import { validateLogin } from '@/features/auth/validation';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { spacing } from '@/theme';
@@ -55,6 +56,7 @@ export default function LoginScreen() {
       mascot={mascot.welcome}
       eyebrow="Bienvenido de nuevo"
       title="Continúa con tu cuenta"
+      onBack={() => goBackOr('/welcome')}
       padLine={PAD_AUTH_LINES.login}
       footer={
         <AuthLink
