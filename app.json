@@ -27,6 +27,14 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "bundler": "metro",
+      "output": "single",
+      "lang": "es",
+      "name": "Launchpad",
+      "shortName": "Launchpad",
+      "description": "Tareas, actividades y finanzas personales en un solo lugar.",
+      "themeColor": "#050506",
+      "backgroundColor": "#050506",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
