@@ -1,5 +1,6 @@
 import type { Session, User } from '@supabase/supabase-js';
 import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 import { AppError, ValidationError } from '@/utils/errors';
@@ -221,7 +222,12 @@ export async function exchangeCode(code: string): Promise<Session> {
 export type GoogleSignInResult =
   | { status: 'signed-in'; session: Session }
   /** El usuario cerro la pantalla de Google. No es un error. */
-  | { status: 'cancelled' };
+  | { status: 'cancelled' }
+  /**
+   * Solo en web: la pagina se esta yendo a Google. La sesion llegara al
+   * volver, en una carga nueva de la app, por `AuthProvider`.
+   */
+  | { status: 'redirecting' };
 
 /**
  * Inicia sesion con Google.
@@ -246,8 +252,12 @@ export type GoogleSignInResult =
  * bloquea los WebView incrustados desde 2021, y ademas la vista del sistema
  * comparte las cuentas ya iniciadas en Safari o Chrome, asi que casi siempre
  * basta con un toque.
+ *
+ * En web el recorrido es otro: ver `redirectToGoogle`.
  */
 export async function signInWithGoogle(): Promise<GoogleSignInResult> {
+  if (Platform.OS === 'web') return redirectToGoogle();
+
   const redirectTo = createAuthRedirectUrl(AUTH_CALLBACK_PATH);
 
   try {
@@ -289,6 +299,44 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
     return { status: 'signed-in', session: await exchangeCode(callback.code) };
   } catch (cause) {
     throw toAuthError(cause, 'No pudimos completar el inicio de sesión con Google.');
+  }
+}
+
+/**
+ * Google en la version web: redireccion de pagina completa.
+ *
+ * No se usa una ventana emergente (lo que haria `openAuthSessionAsync` en un
+ * navegador) porque en una PWA instalada en el iPhone no funciona: la ventana
+ * se abre en Safari, que tiene un almacenamiento distinto al de la PWA, y el
+ * verificador de PKCE que guardo la app no esta alli para canjear el codigo.
+ *
+ * Con la redireccion todo ocurre en la misma ventana:
+ *
+ *   1. supabase-js guarda el verificador en `localStorage` y navega a Google.
+ *   2. Google -> Supabase -> https://<dominio>/auth/callback?code=...
+ *   3. La app arranca de nuevo. `launchUrl.web.ts` captura esa URL antes que
+ *      Expo Router, y `AuthProvider` canjea el codigo.
+ *
+ * Por eso esta funcion no devuelve la sesion: cuando la hay, esta pagina ya no
+ * existe.
+ *
+ * En Supabase (Redirect URLs) tiene que estar permitido el dominio donde se
+ * publica la web: `https://<dominio>/**`.
+ */
+async function redirectToGoogle(): Promise<GoogleSignInResult> {
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: createAuthRedirectUrl(AUTH_CALLBACK_PATH),
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+
+    if (error) throw error;
+    return { status: 'redirecting' };
+  } catch (cause) {
+    throw toAuthError(cause, 'No pudimos abrir el inicio de sesión con Google.');
   }
 }
 

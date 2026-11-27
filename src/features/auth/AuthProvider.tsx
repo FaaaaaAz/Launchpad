@@ -2,6 +2,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Platform } from 'react-native';
 
 import { supabaseProfileRepository } from '@/database';
 import type { ProfilePatch } from '@/database';
@@ -10,7 +11,14 @@ import type { Profile } from '@/types';
 
 import * as authService from './authService';
 import type { GoogleSignInResult, SignUpInput, SignUpResult } from './authService';
-import { EMAIL_CONFIRM_PATH, PASSWORD_RESET_PATH, matchesPath, readAuthCallback } from './deepLinks';
+import {
+  AUTH_CALLBACK_PATH,
+  EMAIL_CONFIRM_PATH,
+  PASSWORD_RESET_PATH,
+  matchesPath,
+  readAuthCallback,
+} from './deepLinks';
+import { getLaunchUrl } from './launchUrl';
 
 /**
  * Sesion de Launchpad.
@@ -216,7 +224,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const isRecovery = matchesPath(url, PASSWORD_RESET_PATH);
       const isConfirm = matchesPath(url, EMAIL_CONFIRM_PATH);
-      if (!isRecovery && !isConfirm) return;
+
+      // La vuelta de Google solo se atiende aquí en web, donde llega como una
+      // carga nueva de la página. En el teléfono la consume
+      // `openAuthSessionAsync` dentro de `signInWithGoogle`, y canjearla
+      // también aquí gastaría dos veces un código de un solo uso.
+      const isOAuth = Platform.OS === 'web' && matchesPath(url, AUTH_CALLBACK_PATH);
+
+      if (!isRecovery && !isConfirm && !isOAuth) return;
 
       handledLinks.current.add(url);
 
@@ -245,8 +260,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    // La app abierta desde cero por el enlace.
-    void Linking.getInitialURL().then((url) => {
+    // La app abierta desde cero por el enlace (en web, la página cargada en
+    // una ruta de autenticación; ver `launchUrl.web.ts`).
+    void getLaunchUrl().then((url) => {
       if (url) void handle(url);
     });
 
