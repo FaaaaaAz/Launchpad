@@ -59,6 +59,15 @@
         /* Sin el menú de «copiar / buscar» al mantener pulsado un botón. */
         -webkit-touch-callout: none;
       }
+      /*
+        Sin el recuadro blanco que el navegador pinta sobre el campo enfocado.
+        El foco no se pierde de vista: `TextField` ya lo marca con su borde
+        amarillo.
+      */
+      input,
+      textarea {
+        outline: none;
+      }
       #root {
         display: flex;
         height: 100%;
