@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ChipSelector } from '@/components/form';
 import type { ChipOption } from '@/components/form';
@@ -11,6 +11,7 @@ import { useActivities } from '@/features/activities/ActivitiesProvider';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTasks } from '@/features/tasks/TasksProvider';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
+import { Alert } from '@/lib/alert';
 import { useSettings } from '@/providers/SettingsProvider';
 import {
   ensurePermission,

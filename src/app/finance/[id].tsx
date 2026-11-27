@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert } from 'react-native';
 
 import { FormScreen } from '@/components/FormScreen';
 import { ErrorState } from '@/components/ui';
@@ -7,6 +6,7 @@ import { FinanceForm } from '@/features/finance/components/FinanceForm';
 import { useFinance } from '@/features/finance/FinanceProvider';
 import { entryToDraft, type FinanceDraft } from '@/features/finance/financeService';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
+import { Alert } from '@/lib/alert';
 import { useSettings } from '@/providers/SettingsProvider';
 
 export default function EditFinanceEntryScreen() {

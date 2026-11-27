@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { FormScreen } from '@/components/FormScreen';
 import { ErrorState, LoadingState } from '@/components/ui';
@@ -11,6 +10,7 @@ import { ActivityForm } from '@/features/activities/components/ActivityForm';
 import { notifyReminderOutcome } from '@/features/notifications/reminderFeedback';
 import { hasReminder } from '@/features/notifications/reminderService';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
+import { Alert } from '@/lib/alert';
 
 export default function EditActivityScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -68,6 +68,9 @@ y mira si Expo lo instala en `node_modules/expo/src/winter/runtime.native.ts`.
   sigue quedando tapado.
 - **Cuadrículas.** Anchos porcentuales con relleno interno y margen negativo, nunca
   porcentajes combinados con `gap`: la suma pasa del 100 % y las celdas se estrujan.
+- **`Alert` se importa de `@/lib/alert`, nunca de `react-native`.** En web el de
+  react-native-web no hace nada: una confirmación de «Eliminar» se quedaría sin
+  respuesta. El nuestro usa los diálogos del navegador.
 - Toda pantalla con datos maneja los tres estados: cargando, vacío y error
   (`components/ui/States.tsx`). Las de acceso usan `AuthFeedback`.
 

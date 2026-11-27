@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   Badge,
@@ -15,6 +15,7 @@ import { MASCOT_NAME } from '@/constants';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { AuthFeedback } from '@/features/auth/components/AuthFeedback';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
+import { Alert } from '@/lib/alert';
 import { colors, radius, spacing } from '@/theme';
 import { formatDateLong, toDateOnly } from '@/utils/date';
 

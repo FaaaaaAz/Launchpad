@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { FormScreen } from '@/components/FormScreen';
 import { ErrorState, LoadingState } from '@/components/ui';
@@ -10,6 +9,7 @@ import { TaskForm } from '@/features/tasks/components/TaskForm';
 import { useTasks } from '@/features/tasks/TasksProvider';
 import { findTask, taskToDraft, type TaskDraft } from '@/features/tasks/taskService';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
+import { Alert } from '@/lib/alert';
 import { toUserMessage } from '@/utils/errors';
 
 export default function EditTaskScreen() {
